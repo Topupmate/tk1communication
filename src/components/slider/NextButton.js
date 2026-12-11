@@ -40,7 +40,7 @@ const NextButton = ({ percentage, scrollRef }) => {
           <MyIcon
             name="arrow-forward-outline"
             size={30}
-            color={theme.palette.white}
+            color={theme.palette.onPrimary || theme.palette.white}
           />
         </TouchableOpacity>
       ) : (
