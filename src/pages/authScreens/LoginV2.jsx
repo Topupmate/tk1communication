@@ -423,7 +423,14 @@ const LoginV2 = ({ navigation }) => {
                 {loading ? (
                   <ActivityIndicator color="#ffffff" />
                 ) : (
-                  <Text style={styles.loginButtonText}>Sign In</Text>
+                  <Text
+                    style={[
+                      styles.loginButtonText,
+                      isFormValid && styles.loginButtonTextActive,
+                    ]}
+                  >
+                    Sign In
+                  </Text>
                 )}
               </TouchableOpacity>
 
@@ -436,7 +443,7 @@ const LoginV2 = ({ navigation }) => {
                   <MyIcon
                     name="finger-print-outline"
                     size={20}
-                    color={theme.palette.white}
+                    color={theme.palette.onPrimary || theme.palette.white}
                   />
                 </TouchableOpacity>
               )}
@@ -555,7 +562,14 @@ const LoginV2 = ({ navigation }) => {
             {loading ? (
               <ActivityIndicator color="#ffffff" />
             ) : (
-              <Text style={styles.loginButtonText}>Sign In</Text>
+              <Text
+                style={[
+                  styles.loginButtonText,
+                  isFormValid && styles.loginButtonTextActive,
+                ]}
+              >
+                Sign In
+              </Text>
             )}
           </TouchableOpacity>
 
@@ -690,6 +704,9 @@ const styles = StyleSheet.create({
     color: theme.palette.white,
     fontSize: 18,
     fontWeight: '600',
+  },
+  loginButtonTextActive: {
+    color: theme.palette.onPrimary || theme.palette.white,
   },
   signUpContainer: {
     flexDirection: 'row',
