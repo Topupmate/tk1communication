@@ -17,7 +17,11 @@ const BlogCategoryChip = ({ text, active, onPress }) => {
         text={text}
         small
         bold={active}
-        color={active ? theme.palette.white : theme.palette.black}
+        color={
+          active
+            ? theme.palette.onPrimary || theme.palette.white
+            : theme.palette.black
+        }
         style={styles.label}
       />
     </TouchableOpacity>
