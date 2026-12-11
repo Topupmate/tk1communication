@@ -178,7 +178,7 @@ export default function HistoryPage() {
             style={styles.icon}
             onPress={() => setShowFilter((prev) => !prev)}
           >
-            <MyIcon name="filter" color={theme.palette.white} />
+            <MyIcon name="filter" color={theme.palette.onPrimary || theme.palette.white} />
           </TouchableOpacity>
         </Row>
       </Row>
@@ -223,7 +223,7 @@ export default function HistoryPage() {
             style={styles.clearButton}
             onPress={handleClearFilter}
           >
-            <Title text="Clear Filter" small color={theme.palette.white} />
+            <Title text="Clear Filter" small color={theme.palette.onPrimary || theme.palette.white} />
           </TouchableOpacity>
         </Row>
       )}
