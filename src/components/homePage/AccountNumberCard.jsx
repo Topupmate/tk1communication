@@ -258,6 +258,6 @@ const styles = StyleSheet.create({
   },
   activeDot: {
     width: 16,
-    backgroundColor: theme.palette.white,
+    backgroundColor: theme.palette.onPrimary || theme.palette.white,
   },
 });
