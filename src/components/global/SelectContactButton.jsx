@@ -14,9 +14,9 @@ export default function SelectContactButton({ onPress, style, text }) {
       <Row style={[styles.container, style]}>
         <Title
           text={text ? text : 'Select From Contact'}
-          color={theme.palette.white}
+          color={theme.palette.onPrimary || theme.palette.white}
         />
-        <Users color={theme.palette.white} />
+        <Users color={theme.palette.onPrimary || theme.palette.white} />
       </Row>
     </MyPressable>
   );
