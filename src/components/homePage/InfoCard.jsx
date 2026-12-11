@@ -16,7 +16,8 @@ import { formatFxAmount, getUsdBalance } from '../../constants/FxHelpers';
 import AccountNumberCard from './AccountNumberCard';
 
 const theme = Theme();
-const white = theme.palette.white;
+// Text/icon color on the primary/secondary card and buttons.
+const onPrimary = theme.palette.onPrimary || theme.palette.white;
 
 const InfoCard = ({ hideAdd }) => {
   const navigation = useNavigation();
@@ -66,14 +67,14 @@ const InfoCard = ({ hideAdd }) => {
             <View style={styles.userInfoContainer}>
               <Title
                 text={`Hi ${user?.firstname} ${user?.lastname}`}
-                color={theme.palette.white}
+                color={onPrimary}
                 bold
               />
               <Title
                 text={`${user?.account_type}`}
                 small
                 bold
-                color={theme.palette.white}
+                color={onPrimary}
                 style={{ textTransform: 'capitalize' }}
               />
             </View>
@@ -82,10 +83,12 @@ const InfoCard = ({ hideAdd }) => {
           <Row>
             <IconCard
               name="settings-outline"
+              iconColor={onPrimary}
               onPress={() => navigation.navigate('settingPage')}
             />
             <IconCard
               name="notifications-outline"
+              iconColor={onPrimary}
               onPress={() => navigation.navigate('notificationPage')}
             />
           </Row>
@@ -96,7 +99,7 @@ const InfoCard = ({ hideAdd }) => {
             <Title
               text="Wallet Balance"
               bold
-              color={theme.palette.white}
+              color={onPrimary}
               small
             />
             <Row>
@@ -106,7 +109,7 @@ const InfoCard = ({ hideAdd }) => {
                     ? `₦${formatMoney(parseInt(user?.wallet))}`
                     : '******'
                 }
-                color={theme.palette.white}
+                color={onPrimary}
                 header
               />
               <TouchableOpacity
@@ -115,7 +118,7 @@ const InfoCard = ({ hideAdd }) => {
               >
                 <MyIcon
                   name={showBalance.total ? 'eye-off' : 'eye'}
-                  color={white}
+                  color={onPrimary}
                 />
               </TouchableOpacity>
             </Row>
@@ -123,7 +126,7 @@ const InfoCard = ({ hideAdd }) => {
               <Row>
                 <Title
                   text="USD: "
-                  color={theme.palette.white}
+                  color={onPrimary}
                   small
                   bold
                 />
@@ -133,7 +136,7 @@ const InfoCard = ({ hideAdd }) => {
                       ? formatFxAmount(usdBalance, 'USD')
                       : '****'
                   }
-                  color={theme.palette.white}
+                  color={onPrimary}
                   style={{ marginLeft: 5 }}
                 />
               </Row>
@@ -141,7 +144,7 @@ const InfoCard = ({ hideAdd }) => {
             <Row>
               <Title
                 text={`Commission: `}
-                color={theme.palette.white}
+                color={onPrimary}
                 small
                 bold
               />
@@ -151,7 +154,7 @@ const InfoCard = ({ hideAdd }) => {
                     ? `₦${formatMoney(parseInt(user?.refwallet))}`
                     : '****'
                 }
-                color={theme.palette.white}
+                color={onPrimary}
                 style={{ marginLeft: 5 }}
               />
               <TouchableOpacity
@@ -160,7 +163,7 @@ const InfoCard = ({ hideAdd }) => {
               >
                 <MyIcon
                   name={showBalance.commission ? 'eye-off' : 'eye'}
-                  color={white}
+                  color={onPrimary}
                 />
               </TouchableOpacity>
             </Row>
@@ -168,7 +171,10 @@ const InfoCard = ({ hideAdd }) => {
           </View>
           <Image
             source={require('../../assets/logolight.png')}
-            style={styles.logo}
+            style={[
+              styles.logo,
+              theme.palette.onPrimary && { tintColor: theme.palette.onPrimary },
+            ]}
           />
         </Row>
 
@@ -246,10 +252,10 @@ function CustomButton({ text, onPress, name }) {
   return (
     <TouchableOpacity onPress={onPress} style={styles.button}>
       <Row>
-        <MyIcon name={name} size={20} color={theme.palette.white} />
+        <MyIcon name={name} size={20} color={onPrimary} />
         <Title
           text={text}
-          color={theme.palette.white}
+          color={onPrimary}
           small
           numberOfLines={1}
           style={styles.buttonText}
