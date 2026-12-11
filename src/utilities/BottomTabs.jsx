@@ -50,7 +50,11 @@ export function BottomTabs() {
                   navigation.navigate('services');
                 }}
               >
-                <MyIcon name="add" size={30} color="white" />
+                <MyIcon
+                  name="add"
+                  size={30}
+                  color={theme.palette.onPrimary || 'white'}
+                />
               </TouchableOpacity>
             );
           }
