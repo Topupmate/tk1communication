@@ -150,12 +150,12 @@ const VirtualCards = () => {
                 <MyIcon
                   name="swap-horizontal"
                   size={18}
-                  color={theme.palette.white}
+                  color={theme.palette.onPrimary || theme.palette.white}
                 />
                 <Title
                   text="Swap"
                   small
-                  color={theme.palette.white}
+                  color={theme.palette.onPrimary || theme.palette.white}
                   style={styles.swapLabel}
                 />
               </TouchableOpacity>
