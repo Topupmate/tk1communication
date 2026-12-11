@@ -2,7 +2,7 @@
   "expo": {
     "name": "TK1 Communication",
     "slug": "tk1communication",
-    "version": "3.0.0",
+    "version": "6.0.0",
     "scheme": "primebiller",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -27,7 +27,7 @@
       },
       "googleServicesFile": "./google-services.json",
       "package": "com.tk1communication.tk1communication",
-      "versionCode": 3
+      "versionCode": 6
     },
     "web": {
       "favicon": "./assets/favicon.png"
