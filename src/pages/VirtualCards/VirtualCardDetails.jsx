@@ -43,7 +43,15 @@ const theme = Theme();
 const QuickAction = ({ icon, label, color, onPress }) => (
   <MyPressable style={styles.quickAction} onPress={onPress}>
     <View style={[styles.quickCircle, { backgroundColor: color }]}>
-      <MyIcon name={icon} size={22} color={theme.palette.white} />
+      <MyIcon
+        name={icon}
+        size={22}
+        color={
+          ([theme.palette.primary, theme.palette.secondary].includes(color) &&
+            theme.palette.onPrimary) ||
+          theme.palette.white
+        }
+      />
     </View>
     <Title text={label} small color={theme.palette.grayDark} style={styles.quickLabel} />
   </MyPressable>
