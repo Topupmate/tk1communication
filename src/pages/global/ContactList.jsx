@@ -120,8 +120,8 @@ export default function ContactList() {
         />
         <TouchableOpacity style={styles.button} onPress={handleToggleModal}>
           <Row style={styles.buttonRow}>
-            <MyIcon name="add" color={theme.palette.white} />
-            <Title text="Add" color={theme.palette.white} />
+            <MyIcon name="add" color={theme.palette.onPrimary || theme.palette.white} />
+            <Title text="Add" color={theme.palette.onPrimary || theme.palette.white} />
           </Row>
         </TouchableOpacity>
       </Row>
