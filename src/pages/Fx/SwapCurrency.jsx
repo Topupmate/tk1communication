@@ -218,7 +218,7 @@ const SwapCurrency = () => {
             <Title text={from} bold header />
           </MyCard>
           <TouchableOpacity onPress={handleFlip} style={styles.flipButton}>
-            <MyIcon name="swap-horizontal" color={theme.palette.white} />
+            <MyIcon name="swap-horizontal" color={theme.palette.onPrimary || theme.palette.white} />
           </TouchableOpacity>
           <MyCard style={styles.currencyBox}>
             <Title text="To" small color={theme.palette.grayDark} />
