@@ -34,20 +34,24 @@ const MyButton = ({
     );
   }
 
+  const buttonStyle = StyleSheet.flatten([
+    styles.container,
+    transparent && styles.bottomButton,
+    background && { backgroundColor: background },
+    style,
+  ]);
+  // onPrimary is optional per brand; other backgrounds always keep white.
+  const contentColor =
+    (buttonStyle.backgroundColor === theme.palette.primary &&
+      theme.palette.onPrimary) ||
+    theme.palette.white;
+
   return (
-    <MyPressable
-      onPress={onPress}
-      style={[
-        styles.container,
-        transparent && styles.bottomButton,
-        background && { backgroundColor: background },
-        style,
-      ]}
-    >
+    <MyPressable onPress={onPress} style={buttonStyle}>
       {!iconButton && (
         <Title
           text={text}
-          color={theme.palette.white}
+          color={contentColor}
           style={color && { color }}
           bold
           uppercase
@@ -56,7 +60,7 @@ const MyButton = ({
       {iconButton && (
         <MyIcon
           name={iconButton}
-          color={iconColor ? iconColor : theme.palette.white}
+          color={iconColor ? iconColor : contentColor}
           style={iconStyle}
         />
       )}
