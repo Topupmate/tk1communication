@@ -183,7 +183,7 @@ export default function Referral() {
             style={styles.card}
           >
             <Row style={styles.row}>
-              <Title text="Commission" header color={theme.palette.white} />
+              <Title text="Commission" header color={theme.palette.onPrimary || theme.palette.white} />
               <Title
                 text={
                   settings?.balance
@@ -192,7 +192,7 @@ export default function Referral() {
                 }
                 header
                 bold
-                color={theme.palette.white}
+                color={theme.palette.onPrimary || theme.palette.white}
               />
             </Row>
 
@@ -201,11 +201,11 @@ export default function Referral() {
                 <Title
                   text="Total referrals"
                   bold
-                  color={theme.palette.white}
+                  color={theme.palette.onPrimary || theme.palette.white}
                 />
                 <Title
                   text={String(settings?.totalReferral ?? user?.referrals ?? 0)}
-                  color={theme.palette.white}
+                  color={theme.palette.onPrimary || theme.palette.white}
                 />
               </Row>
             </View>
