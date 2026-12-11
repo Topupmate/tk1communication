@@ -26,16 +26,16 @@ export default function AggregatorsPage() {
       >
         <Title
           text={`Hi, ${user?.firstname} ${user?.lastname}`}
-          color={theme.palette.white}
+          color={theme.palette.onPrimary || theme.palette.white}
           header
         />
         <Title
           text={`₦${formatMoney(parseFloat(user?.refwallet))}`}
-          color={theme.palette.white}
+          color={theme.palette.onPrimary || theme.palette.white}
           header
           style={{ marginTop: 20 }}
         />
-        <Title text={`Commission Balance`} color={theme.palette.white} />
+        <Title text={`Commission Balance`} color={theme.palette.onPrimary || theme.palette.white} />
       </LinearGradient>
 
       <View style={styles.bottomContainer}>
