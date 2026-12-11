@@ -4,8 +4,11 @@ import { Appearance } from 'react-native';
 export const Theme = () => {
   return {
     palette: {
-      primary: '#B8860B',
-      secondary: '#900eca',
+      primary: '#E7DA34',
+      secondary: '#D9B400',
+      // Optional: text/icon color on primary/secondary backgrounds.
+      // Shared components fall back to white when a brand leaves this out.
+      onPrimary: '#424242',
       white: '#fff',
       black: '#424242',
       red: '#c5221f',
