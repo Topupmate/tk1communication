@@ -45,6 +45,25 @@
     },
     {
       "client_info": {
+        "mobilesdk_app_id": "1:990917650577:android:939a2c43e01c72e1e9f730",
+        "android_client_info": {
+          "package_name": "com.nasaradata.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAyLNxqpxmD3tB_NlOtGwORqLXbQGdojEY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:990917650577:android:9a2d6aba2fb8357be9f730",
         "android_client_info": {
           "package_name": "com.primebiller.primebiller"
