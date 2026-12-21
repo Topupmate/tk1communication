@@ -6,6 +6,59 @@ const toNumber = (value) => {
   return Number.isFinite(parsed) ? parsed : null;
 };
 
+const BASE64_CHARS =
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+const decodeBase64 = (input) => {
+  const clean = String(input).replace(/=+$/, '');
+  if (!/^[A-Za-z0-9+/]*$/.test(clean)) return null;
+  let bits = 0;
+  let buffer = 0;
+  let out = '';
+  for (const ch of clean) {
+    buffer = (buffer << 6) | BASE64_CHARS.indexOf(ch);
+    bits += 6;
+    if (bits >= 8) {
+      bits -= 8;
+      out += String.fromCharCode((buffer >> bits) & 0xff);
+    }
+  }
+  return out;
+};
+
+const decodeHex = (input) => {
+  let out = '';
+  for (let i = 0; i < input.length; i += 2) {
+    out += String.fromCharCode(parseInt(input.slice(i, i + 2), 16));
+  }
+  return out;
+};
+
+// Some backends send a plan's cashback as hex(base64("user|agent|vendor|type|status")),
+// e.g. "4e587731664456385a6d78686448785062673d3d" -> "5|5|5|flat|On".
+const isEncodedCashback = (value) =>
+  typeof value === 'string' &&
+  value.length >= 16 &&
+  value.length % 2 === 0 &&
+  /^[0-9a-f]+$/i.test(value);
+
+export function decodePlanCashback(value) {
+  if (!isEncodedCashback(value)) return null;
+  const decoded = decodeBase64(decodeHex(value));
+  const parts = decoded ? decoded.split('|') : [];
+  if (parts.length !== 5) return null;
+  const [user, agent, vendor, type, status] = parts;
+  const amounts = [user, agent, vendor].map(toNumber);
+  if (amounts.some((n) => n == null)) return null;
+  return {
+    user: amounts[0],
+    agent: amounts[1],
+    vendor: amounts[2],
+    type: String(type).toLowerCase(),
+    status: String(status).toLowerCase(),
+  };
+}
+
 // Data and cable already include a naira cashback when it is not 0.
 // Other services use cashbackRate and cashbackType against the amount.
 export function resolveCashback({ service, amount, plan, settings }) {
