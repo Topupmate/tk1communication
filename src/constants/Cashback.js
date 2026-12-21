@@ -1,4 +1,5 @@
 const PRECOMPUTED_SERVICES = new Set(['data', 'cable']);
+const PERCENT_TYPES = new Set(['per', 'percent', 'percentage']);
 
 const toNumber = (value) => {
   if (value == null || value === '') return null;
@@ -59,10 +60,57 @@ export function decodePlanCashback(value) {
   };
 }
 
+const PRICE_FIELD = {
+  subscriber: 'userprice',
+  agent: 'agentprice',
+  vendor: 'vendorprice',
+  dealer: 'dealerprice',
+};
+
+function resolveEncodedCashback({ encoded, accountType, amount, plan }) {
+  if (encoded.status !== 'on') return null;
+
+  const account = String(accountType || 'subscriber').toLowerCase();
+  // The encoded value carries no dealer amount, so dealers get none.
+  const value =
+    account === 'agent'
+      ? encoded.agent
+      : account === 'vendor'
+        ? encoded.vendor
+        : account === 'dealer'
+          ? null
+          : encoded.user;
+  if (value == null || value === 0) return null;
+
+  if (encoded.type === 'flat') return value;
+  if (PERCENT_TYPES.has(encoded.type)) {
+    const spend =
+      toNumber(amount) ??
+      toNumber(plan?.[PRICE_FIELD[account] || 'userprice']);
+    if (spend == null || spend <= 0) return null;
+    return (value * spend) / 100;
+  }
+  return null;
+}
+
 // Data and cable already include a naira cashback when it is not 0.
 // Other services use cashbackRate and cashbackType against the amount.
-export function resolveCashback({ service, amount, plan, settings }) {
+export function resolveCashback({
+  service,
+  amount,
+  plan,
+  settings,
+  accountType,
+}) {
   const source = plan || {};
+
+  if (isEncodedCashback(source.cashback)) {
+    const encoded = decodePlanCashback(source.cashback);
+    // A value that does not decode is corrupt on the server: show nothing.
+    if (!encoded) return null;
+    return resolveEncodedCashback({ encoded, accountType, amount, plan });
+  }
+
   const precomputed = toNumber(source.cashback);
 
   if (PRECOMPUTED_SERVICES.has(service)) {
