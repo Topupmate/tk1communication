@@ -12,11 +12,20 @@ const theme = Theme();
 
 export default function CashbackHint({ service, amount, plan, style }) {
   const features = useSelector((state) => state.globalState.features);
+  const accountType = useSelector(
+    (state) => state.globalState.user?.account_type
+  );
   const settings = useCashbackSettings();
 
   if (!isFeatureOn(features, 'cashback')) return null;
 
-  const value = resolveCashback({ service, amount, plan, settings });
+  const value = resolveCashback({
+    service,
+    amount,
+    plan,
+    settings,
+    accountType,
+  });
   if (value == null) return null;
 
   return (
