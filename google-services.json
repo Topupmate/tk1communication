@@ -7,6 +7,25 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:990917650577:android:85f66404da1aa5c2e9f730",
+        "android_client_info": {
+          "package_name": "com.ayshamnetwork.ayshamnetwork"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAyLNxqpxmD3tB_NlOtGwORqLXbQGdojEY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:990917650577:android:167c798f956b27e8e9f730",
         "android_client_info": {
           "package_name": "com.mypharouqtechapp.mypharouqtechapp"
