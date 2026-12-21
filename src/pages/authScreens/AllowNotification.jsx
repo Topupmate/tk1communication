@@ -1,5 +1,5 @@
 import { Image, StyleSheet, View } from 'react-native';
-import React from 'react';
+import React, { useRef } from 'react';
 import { useSelector } from 'react-redux';
 import Title from '../../components/global/Title';
 import MyButton from '../../components/global/Mybutton';
@@ -12,11 +12,19 @@ const theme = Theme();
 export default function AllowNotification({ navigation }) {
   const authToken = useSelector((state) => state?.globalState?.token);
 
+  const busy = useRef(false);
+
   async function handleAllowNotify() {
-    await enablePushNotifications(authToken);
-    navigation.navigate('select avatar page', {
-      isNew: true,
-    });
+    if (busy.current) return;
+    busy.current = true;
+    try {
+      await enablePushNotifications(authToken);
+      navigation.navigate('select avatar page', {
+        isNew: true,
+      });
+    } finally {
+      busy.current = false;
+    }
   }
 
   async function handleSkip() {
