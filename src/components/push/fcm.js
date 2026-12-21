@@ -1,4 +1,4 @@
-import { Platform } from 'react-native';
+import { PermissionsAndroid, Platform } from 'react-native';
 import Constants from 'expo-constants';
 import * as Application from 'expo-application';
 import {
@@ -24,6 +24,7 @@ import { createScopedDebugger } from '../../utils/debugScopes';
 const __pushDebug = createScopedDebugger('PUSH');
 
 const SAVED_TOKEN_KEY = 'fcm_token';
+const ANDROID_PROMPTED_KEY = 'android_post_notifications_prompted';
 
 const messaging = () => getMessaging();
 
@@ -60,6 +61,25 @@ async function devicePayload() {
     deviceId: deviceId || undefined,
     deviceName,
   };
+}
+
+/**
+ * Firebase's requestPermission() resolves AUTHORIZED on Android without a
+ * prompt, so Android 13+ (API 33) has to ask for POST_NOTIFICATIONS itself.
+ */
+async function requestOsPermission() {
+  if (Platform.OS === 'android') {
+    if (Platform.Version < 33) return AuthorizationStatus.AUTHORIZED;
+    await StoreData(ANDROID_PROMPTED_KEY, true);
+    const result = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
+    );
+    __pushDebug('[PUSH] Android POST_NOTIFICATIONS', { result });
+    return result === PermissionsAndroid.RESULTS.GRANTED
+      ? AuthorizationStatus.AUTHORIZED
+      : AuthorizationStatus.DENIED;
+  }
+  return requestPermission(messaging());
 }
 
 async function ensureIosRegistered() {
@@ -176,7 +196,7 @@ export async function enablePushNotifications(authToken) {
 
   try {
     await ensureIosRegistered();
-    const status = await requestPermission(messaging());
+    const status = await requestOsPermission();
     const granted = isPushGranted(status);
     await StoreData('allow_notification', granted);
     if (!granted) return false;
