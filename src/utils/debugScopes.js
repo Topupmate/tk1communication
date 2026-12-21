@@ -102,3 +102,12 @@ export const logFeatures = (feature, step, payload) => {
   );
 };
 
+
+/** Always-on dev logs for FCM push debugging. Search Metro logs for "[FCM]". */
+export const logFcm = (step, payload) => {
+  if (typeof __DEV__ === 'undefined' || !__DEV__) return;
+
+  // eslint-disable-next-line no-console
+  console.log(`[FCM] ${step}`, payload ?? '');
+};
+
