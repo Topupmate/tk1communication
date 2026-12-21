@@ -223,7 +223,20 @@ export async function syncPushRegistration(authToken) {
   }
 
   try {
-    const status = await hasPermission(messaging());
+    let status = await hasPermission(messaging());
+
+    // Users who opted in before Android 13 prompting existed never saw the
+    // OS dialog. Ask them once; Android itself stops showing it after denials.
+    if (
+      !isPushGranted(status) &&
+      allowed === true &&
+      Platform.OS === 'android' &&
+      !(await GetData(ANDROID_PROMPTED_KEY))
+    ) {
+      await StoreData(ANDROID_PROMPTED_KEY, true);
+      status = await requestOsPermission();
+    }
+
     if (!isPushGranted(status)) return;
     await registerCurrentToken(authToken);
   } catch (error) {
