@@ -19,9 +19,8 @@ import {
 
 import { GetData, StoreData } from '../../constants/storage';
 import { registerFcmToken, removeFcmToken } from '../../store/apis/push';
-import { createScopedDebugger } from '../../utils/debugScopes';
+import { logFcm } from '../../utils/debugScopes';
 
-const __pushDebug = createScopedDebugger('PUSH');
 
 const SAVED_TOKEN_KEY = 'fcm_token';
 const ANDROID_PROMPTED_KEY = 'android_post_notifications_prompted';
@@ -52,7 +51,7 @@ async function devicePayload() {
       deviceId = await Application.getIosIdForVendorAsync();
     }
   } catch (error) {
-    __pushDebug('[PUSH] device id unavailable', { message: error?.message });
+    logFcm('device id unavailable', { message: error?.message });
   }
 
   const deviceName = Constants.deviceName || undefined;
@@ -74,7 +73,7 @@ async function requestOsPermission() {
     const result = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
     );
-    __pushDebug('[PUSH] Android POST_NOTIFICATIONS', { result });
+    logFcm('Android POST_NOTIFICATIONS ->', result);
     return result === PermissionsAndroid.RESULTS.GRANTED
       ? AuthorizationStatus.AUTHORIZED
       : AuthorizationStatus.DENIED;
@@ -84,13 +83,41 @@ async function requestOsPermission() {
 
 async function ensureIosRegistered() {
   if (Platform.OS !== 'ios') return;
-  if (isDeviceRegisteredForRemoteMessages(messaging())) return;
+  const registered = isDeviceRegisteredForRemoteMessages(messaging());
+  logFcm('iOS registered for remote messages?', registered);
+  if (registered) return;
   await registerDeviceForRemoteMessages(messaging());
+  logFcm('iOS registerDeviceForRemoteMessages done');
 }
 
 async function readCurrentToken() {
   await ensureIosRegistered();
-  return getToken(messaging());
+  const token = await getToken(messaging());
+  // Full token so it can be pasted into Firebase console > Send test message.
+  logFcm('getToken ->', token);
+  return token;
+}
+
+const permissionName = (status) =>
+  Object.keys(AuthorizationStatus).find((k) => AuthorizationStatus[k] === status) ||
+  String(status);
+
+/** Dev-only startup check: permission + token, regardless of sign-in state. */
+export async function logFcmDiagnostics() {
+  if (typeof __DEV__ === 'undefined' || !__DEV__ || Platform.OS === 'web') return;
+  logFcm('diagnostics start', { platform: Platform.OS });
+  try {
+    const status = await hasPermission(messaging());
+    logFcm('permission', permissionName(status));
+    logFcm('saved prefs', {
+      allow_notification: await GetData('allow_notification'),
+      asked_push_permission: await GetData('asked_push_permission'),
+      saved_token: tokenPreview(await GetData(SAVED_TOKEN_KEY)),
+    });
+    await readCurrentToken();
+  } catch (error) {
+    logFcm('diagnostics failed', { message: error?.message, code: error?.code });
+  }
 }
 
 /**
@@ -99,18 +126,23 @@ async function readCurrentToken() {
  */
 export async function registerCurrentToken(authToken) {
   if (!authToken || Platform.OS === 'web') return false;
+  logFcm('registerCurrentToken start');
 
   let fcmToken;
   try {
     fcmToken = await readCurrentToken();
   } catch (error) {
-    __pushDebug('[PUSH] getToken failed', { message: error?.message });
+    logFcm('getToken failed', { message: error?.message });
     return false;
   }
 
-  if (!fcmToken) return false;
+  if (!fcmToken) {
+    logFcm('getToken returned empty token');
+    return false;
+  }
 
   const device = await devicePayload();
+  logFcm('device payload', device);
   if (!device) return false;
 
   try {
@@ -121,9 +153,10 @@ export async function registerCurrentToken(authToken) {
       deviceName: device.deviceName,
       platform: device.platform,
     });
+    logFcm('register-fcm-token response', response);
 
     if (response?.status !== 'success') {
-      __pushDebug('[PUSH] register-fcm-token rejected', {
+      logFcm('register-fcm-token rejected', {
         status: response?.status,
         message: response?.message,
       });
@@ -131,13 +164,13 @@ export async function registerCurrentToken(authToken) {
     }
 
     await StoreData(SAVED_TOKEN_KEY, fcmToken);
-    __pushDebug('[PUSH] token registered', {
+    logFcm('token registered', {
       platform: device.platform,
       token: tokenPreview(fcmToken),
     });
     return true;
   } catch (error) {
-    __pushDebug('[PUSH] register-fcm-token failed', { message: error?.message });
+    logFcm('register-fcm-token failed', { message: error?.message });
     return false;
   }
 }
@@ -160,21 +193,21 @@ export async function disablePushNotifications(authToken) {
       const response = await removeFcmToken({ token: authToken, fcmToken });
       removed = response?.status === 'success';
       if (!removed) {
-        __pushDebug('[PUSH] remove-fcm-token rejected', {
+        logFcm('remove-fcm-token rejected', {
           status: response?.status,
           message: response?.message,
         });
       }
     } catch (error) {
       removed = false;
-      __pushDebug('[PUSH] remove-fcm-token failed', { message: error?.message });
+      logFcm('remove-fcm-token failed', { message: error?.message });
     }
   }
 
   try {
     await deleteToken(messaging());
   } catch (error) {
-    __pushDebug('[PUSH] deleteToken failed', { message: error?.message });
+    logFcm('deleteToken failed', { message: error?.message });
   }
 
   // Keep the token string when the server did not accept the removal so the
@@ -197,13 +230,14 @@ export async function enablePushNotifications(authToken) {
   try {
     await ensureIosRegistered();
     const status = await requestOsPermission();
+    logFcm('requestPermission ->', permissionName(status));
     const granted = isPushGranted(status);
     await StoreData('allow_notification', granted);
     if (!granted) return false;
     if (authToken) await registerCurrentToken(authToken);
     return true;
   } catch (error) {
-    __pushDebug('[PUSH] permission request failed', { message: error?.message });
+    logFcm('permission request failed', { message: error?.message });
     return false;
   }
 }
@@ -216,7 +250,9 @@ export async function syncPushRegistration(authToken) {
   if (!authToken || Platform.OS === 'web') return;
 
   const allowed = await GetData('allow_notification');
+  logFcm('sync: allow_notification', allowed);
   if (allowed === false) {
+    logFcm('sync: user opted out, skipping registration');
     const saved = await GetData(SAVED_TOKEN_KEY);
     if (saved) await disablePushNotifications(authToken);
     return;
@@ -224,6 +260,7 @@ export async function syncPushRegistration(authToken) {
 
   try {
     let status = await hasPermission(messaging());
+    logFcm('sync: permission', permissionName(status));
 
     // Users who opted in before Android 13 prompting existed never saw the
     // OS dialog. Ask them once; Android itself stops showing it after denials.
@@ -237,15 +274,19 @@ export async function syncPushRegistration(authToken) {
       status = await requestOsPermission();
     }
 
-    if (!isPushGranted(status)) return;
+    if (!isPushGranted(status)) {
+      logFcm('sync: permission not granted, skipping registration');
+      return;
+    }
     await registerCurrentToken(authToken);
   } catch (error) {
-    __pushDebug('[PUSH] sync failed', { message: error?.message });
+    logFcm('sync failed', { message: error?.message });
   }
 }
 
 export function listenForTokenRefresh(onToken) {
   return onTokenRefresh(messaging(), (nextToken) => {
+    logFcm('onTokenRefresh ->', nextToken);
     if (nextToken) onToken(nextToken);
   });
 }
@@ -264,7 +305,9 @@ export function getNotificationThatOpenedApp() {
 
 export function registerBackgroundHandler() {
   if (Platform.OS === 'web') return;
-  setBackgroundMessageHandler(messaging(), async () => {
+  logFcm('background handler registered');
+  setBackgroundMessageHandler(messaging(), async (remoteMessage) => {
+    logFcm('background message', remoteMessage);
     // Notification messages are displayed by the OS while the app is
     // backgrounded. This handler settles data-only messages.
   });

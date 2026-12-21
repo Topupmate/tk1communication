@@ -4,19 +4,19 @@ import { useSelector } from 'react-redux';
 import { ALERT_TYPE, Toast } from 'react-native-alert-notification';
 
 import { navigate } from '../../utilities/RootNavigation';
-import { createScopedDebugger } from '../../utils/debugScopes';
+import { logFcm } from '../../utils/debugScopes';
 import {
   getNotificationThatOpenedApp,
+  logFcmDiagnostics,
   listenForForegroundMessages,
   listenForNotificationOpens,
   listenForTokenRefresh,
   syncPushRegistration,
 } from './fcm';
 
-const __pushDebug = createScopedDebugger('PUSH');
 
 const openNotification = (remoteMessage) => {
-  __pushDebug('[PUSH] notification open', {
+  logFcm('notification open', {
     messageId: remoteMessage?.messageId,
     title: remoteMessage?.notification?.title,
   });
@@ -24,6 +24,7 @@ const openNotification = (remoteMessage) => {
 };
 
 const showForegroundToast = (remoteMessage) => {
+  logFcm('foreground message', remoteMessage);
   const title = remoteMessage?.notification?.title;
   const body = remoteMessage?.notification?.body;
   if (!title && !body) return;
@@ -41,6 +42,7 @@ export default function FcmRegistrationBridge() {
 
   useEffect(() => {
     if (Platform.OS === 'web') return undefined;
+    logFcm('auth state', { isAuthenticated, hasAuthToken: Boolean(authToken) });
     if (!isAuthenticated || !authToken) return undefined;
     syncPushRegistration(authToken);
     return listenForTokenRefresh(() => {
@@ -50,14 +52,16 @@ export default function FcmRegistrationBridge() {
 
   useEffect(() => {
     if (Platform.OS === 'web') return undefined;
+    logFcmDiagnostics();
     const unsubscribeMessage = listenForForegroundMessages(showForegroundToast);
     const unsubscribeOpen = listenForNotificationOpens(openNotification);
 
     getNotificationThatOpenedApp()
       .then((remoteMessage) => {
+        logFcm('initial notification', remoteMessage ?? null);
         if (remoteMessage) openNotification(remoteMessage);
       })
-      .catch(() => {});
+      .catch((error) => logFcm('getInitialNotification failed', { message: error?.message }));
 
     return () => {
       unsubscribeMessage();
