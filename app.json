@@ -45,7 +45,6 @@
       ],
       "@react-native-firebase/app",
       "@react-native-firebase/messaging"
-    ],
-    "owner": "codealumni"
+    ]
   }
 }
