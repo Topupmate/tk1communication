@@ -33,9 +33,6 @@
       "favicon": "./assets/favicon.png"
     },
     "extra": {
-      "eas": {
-        "projectId": "f36cd0bb-b07d-4404-8c3a-f053a653b0eb"
-      }
     },
     "plugins": [
       [
